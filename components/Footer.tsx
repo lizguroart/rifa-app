@@ -58,11 +58,6 @@ export default function Footer() {
           <strong> 317 636 0046</strong>
         </Rule>
 
-        <Rule>
-          🔄 Si el número ganador no fue pagado,
-          se realizará nuevamente el sorteo
-        </Rule>
-
       </div>
 
       {/* Mensaje */}
