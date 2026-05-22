@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export default function Header() {
   return (
     <div
@@ -71,8 +73,11 @@ export default function Header() {
 
         <InfoCard
           title="💸 Pagos"
-          value="Nequi y Bre-B"
-        />
+          
+          value="317 636 00 46"
+        >
+           <Image src="/medios.png" width={150} height={50} alt="nequi" />
+        </InfoCard>
 
       </div>
 
@@ -119,30 +124,27 @@ function PrizeCard({
     </div>
   );
 }
-
 function InfoCard({
   title,
   value,
+  children,
 }: {
   title: string;
   value: string;
+  children?: React.ReactNode;
 }) {
   return (
-    <div
-      className="
-        bg-pink-50
-        rounded-2xl
-        p-4
-        text-center
-      "
-    >
-      <p className="text-sm opacity-60">
-        {title}
-      </p>
-
-      <p className="font-bold mt-2">
-        {value}
-      </p>
+    <div className="bg-pink-50 rounded-2xl p-4 text-center">
+      <p className="text-sm opacity-60">{title}</p>
+      
+        {children && (
+        <div className="flex justify-center mb-2">
+          {children}
+        </div>
+      )}
+        <p className="font-bold mt-2">{value}</p>
+     
+      
     </div>
   );
 }
