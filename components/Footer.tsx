@@ -25,7 +25,10 @@ export default function Footer({
         </h2>
 
         <p className="mt-4 text-lg">
-          📅 Pendiente por definir
+          <strong>📅 1er Sorteo:</strong> Segundo premio<strong  className=" text-pink-500"> 30 de Junio 2026</strong>
+        </p>
+        <p className="mt-4 text-lg">
+           <strong>📅 2do Sorteo:</strong> Primer premio <strong className=" text-pink-500"> 02 de Julio 2026</strong>
         </p>
       </div>
 
@@ -35,12 +38,12 @@ export default function Footer({
           Cada número tiene un valor de <strong>$20.000</strong>.
         </Rule>
 
-        <Rule title="🥇 Primer ganador">
+        <Rule title="🥇 Primer premio">
           Se define con las últimas 2 cifras de la{" "}
           <strong>Lotería de Bogotá</strong>.
         </Rule>
 
-        <Rule title="🥈 Segundo ganador">
+        <Rule title="🥈 Segundo premio">
           Se define con las últimas 2 cifras de la{" "}
           <strong>Lotería del Huila</strong>.
         </Rule>
