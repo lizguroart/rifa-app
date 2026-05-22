@@ -19,11 +19,11 @@ export default function NumberGrid() {
   const [adminMode, setAdminMode] = useState(false);
   const [selectedNumber, setSelectedNumber] = useState<string | null>(null);
   const [ownerName, setOwnerName] =  useState("");
-  const [password, setPassword] = useState("");
   const [showAdminModal, setShowAdminModal] =  useState(false);
   const [session, setSession] =  useState<Session | null>(null);
 const [email, setEmail] =  useState("");
 const [loginPassword, setLoginPassword] =  useState("");
+const [visibleOwner, setVisibleOwner] = useState<string | null>(null);
 
   // Crear números iniciales
 
@@ -281,6 +281,10 @@ const [loginPassword, setLoginPassword] =  useState("");
         />
 
       </div>
+
+      <p className="text-center text-pink-500 font-medium mb-4">
+      💬 Al tocar un número disponible, se abrirá WhatsApp automáticamente para que lo puedas separar
+      </p>
       
 
       {/* Grid */}
@@ -299,9 +303,17 @@ const [loginPassword, setLoginPassword] =  useState("");
 
     if (adminMode && session) {
       setSelectedNumber(item.number);
+      setOwnerName(item.owner || "");
       return;
     }
-
+    // 👇 si no es admin, y el número no está disponible
+    if (item.status !== "available") {
+      setVisibleOwner((prev) =>
+        prev === item.number ? null : item.number
+      );
+      return;
+      }
+  
     handleClick(
       item.number,
       item.status
@@ -337,7 +349,7 @@ const [loginPassword, setLoginPassword] =  useState("");
       {item.number}
     </span>
 
-    {item.owner && (
+    {item.owner && visibleOwner === item.number && (
 
       <div
         className="
@@ -346,21 +358,11 @@ const [loginPassword, setLoginPassword] =  useState("");
           -translate-x-1/2
           bottom-full
           mb-2
-
-          opacity-0
-          group-hover:opacity-100
-
-          transition-all
-          duration-300
-
-          pointer-events-none
-
           bg-white/90
           backdrop-blur-xl
           text-pink-500
           border
           border-pink-100
-
           text-xs
           px-3
           py-2

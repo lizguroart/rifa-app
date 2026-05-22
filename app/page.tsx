@@ -1,10 +1,13 @@
 "use client";
-
+import { useState } from "react";
 import Header from "../components/Header";
 import NumberGrid from "../components/NumberGrid"
 import Footer from "../components/Footer";
 
+type DrawStatus = "before" | "live" | "done";
+
 export default function Home() {
+  const [drawStatus, setDrawStatus] = useState<DrawStatus>("before");
   return (
     <main
       className="
@@ -82,7 +85,7 @@ export default function Home() {
 
         <NumberGrid />
 
-        <Footer />
+        <Footer drawStatus={drawStatus} />
 
       </div>
 

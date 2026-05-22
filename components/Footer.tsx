@@ -1,4 +1,11 @@
-export default function Footer() {
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+
+export default function Footer({
+  drawStatus,
+}: {
+  drawStatus: "before" | "live" | "done";
+}) {
   return (
     <footer
       className="
@@ -11,11 +18,8 @@ export default function Footer() {
         border-pink-100
       "
     >
-
-      {/* Fecha */}
-
+      {/* Header */}
       <div className="text-center">
-
         <h2 className="text-3xl font-black text-pink-500">
           ✨ Sorteo Oficial ✨
         </h2>
@@ -23,45 +27,109 @@ export default function Footer() {
         <p className="mt-4 text-lg">
           📅 Pendiente por definir
         </p>
-
       </div>
 
-      {/* Reglas */}
-
-      <div className="mt-10 space-y-4">
-
-        <Rule>
-          🎟️ Cada número tiene un valor de
-          <strong> $20.000</strong>
+      {/* Rules */}
+      <div className="mt-10 space-y-3">
+        <Rule title="🎟️ Valor del número">
+          Cada número tiene un valor de <strong>$20.000</strong>.
         </Rule>
 
-        <Rule>
-          🥇 El primer ganador se define con las
-          últimas 2 cifras de la
-          <strong> Lotería de Bogotá</strong>
+        <Rule title="🥇 Primer ganador">
+          Se define con las últimas 2 cifras de la{" "}
+          <strong>Lotería de Bogotá</strong>.
         </Rule>
 
-        <Rule>
-          🥈 El segundo ganador se define con las
-          últimas 2 cifras de la
-          <strong> Lotería del Huila</strong>
+        <Rule title="🥈 Segundo ganador">
+          Se define con las últimas 2 cifras de la{" "}
+          <strong>Lotería del Huila</strong>.
         </Rule>
 
-        <Rule>
-          💸 Pagos disponibles por
-          <strong> Nequi y Bre-B</strong>
+        <Rule title="💸 Métodos de pago">
+          Pagos disponibles por <strong>Nequi y Bre-B</strong>.
         </Rule>
 
-        <Rule>
-          📲 Después del pago envía comprobante
-          al WhatsApp
-          <strong> 317 636 0046</strong>
+        <Rule title="📲 Confirmación de pago">
+          Después del pago envía el comprobante al WhatsApp{" "}
+          <strong>317 636 0046</strong>.
         </Rule>
 
+        <Rule title="🔄 Condición de número ganador">
+          Si el número ganador no ha sido pagado previamente, no será válido como ganador.
+          En ese caso el premio no se entregará y el sorteo no se repetirá.
+        </Rule>
+
+        <Rule title="📺 Transmisión del sorteo">
+          El sorteo se realizará en vivo mediante la transmisión oficial de la lotería, 
+          la cual será compartida previamente para que todos los participantes puedan verla en tiempo real y con total transparencia.
+        </Rule>
       </div>
 
-      {/* Mensaje */}
+      <div className="mt-10">
+  {drawStatus === "before" && (
+    <div className="bg-pink-50 rounded-3xl p-6 text-center">
+      <h3 className="text-pink-500 font-bold">
+        🎟️ Sorteo en preparación
+      </h3>
 
+      <p className="text-sm text-gray-700 mt-2">
+        La transmisión estará disponible el día del sorteo.
+      </p>
+    </div>
+  )}
+
+  {drawStatus === "live" && (
+    <div className="bg-red-50 rounded-3xl p-6 text-center border border-red-200">
+      <h3 className="text-red-500 font-bold animate-pulse">
+        🔴 EN VIVO
+      </h3>
+
+      <a
+        href="LINK_STREAM"
+        target="_blank"
+        className="
+          inline-block
+          mt-4
+          bg-red-500
+          text-white
+          px-5
+          py-3
+          rounded-2xl
+          font-bold
+        "
+      >
+        Ver transmisión
+      </a>
+    </div>
+  )}
+
+  {drawStatus === "done" && (
+    <div className="bg-green-50 rounded-3xl p-6 text-center">
+      <h3 className="text-green-600 font-bold">
+        🏁 Sorteo finalizado
+      </h3>
+
+      <a
+        href="LINK_REPLAY"
+        target="_blank"
+        className="
+          inline-block
+          mt-4
+          bg-green-500
+          text-white
+          px-5
+          py-3
+          rounded-2xl
+          font-bold
+        "
+      >
+        Ver grabación
+      </a>
+    </div>
+  )}
+</div>
+
+      {/* Message */}
       <div
         className="
           mt-10
@@ -71,59 +139,82 @@ export default function Footer() {
           text-center
         "
       >
-
         <p className="text-lg text-gray-700">
           Gracias infinitas por apoyar este sueño 🥹💕
         </p>
-
-       
-
       </div>
 
-       <div
-          className="
-             mt-8
-            text-center
-            text-sm
-            text-gray-400
-            space-y-2
-          "
-        >
-        <p>
-          Diseñado y desarrollado por Diana Gutierrez ✨
-        </p>
+      {/* Credits */}
+      <div
+        className="
+          mt-8
+          text-center
+          text-sm
+          text-gray-400
+          space-y-2
+        "
+      >
+        <p>Diseñado y desarrollado por Diana Gutierrez ✨</p>
+
         <a
           href="https://instagram.com/lizguroart"
           target="_blank"
-          className="
-            block
-            hover:text-pink-500
-            transition
-          "
+          className="block hover:text-pink-500 transition"
         >
           @lizguroart
-  </a>
+        </a>
       </div>
-
     </footer>
   );
 }
 
 function Rule({
+  title,
   children,
 }: {
+  title: string;
   children: React.ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
+
   return (
     <div
       className="
         bg-pink-50
         rounded-2xl
-        p-4
-        text-gray-700
+        overflow-hidden
+        border
+        border-pink-100
       "
     >
-      {children}
+      <button
+        onClick={() => setOpen(!open)}
+        className="
+          w-full
+          flex
+          items-center
+          justify-between
+          p-4
+          text-left
+          font-medium
+          text-gray-700
+        "
+      >
+        <span>{title}</span>
+
+        <ChevronDown
+          className={`transition-transform ${
+            open ? "rotate-180" : ""
+          }`}
+          size={18}
+        />
+      </button>
+
+      {open && (
+        <div className="px-4 pb-4 text-sm text-gray-600">
+          {children}
+        </div>
+      )}
     </div>
   );
 }
