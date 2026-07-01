@@ -1,11 +1,37 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
+type Draw = {
+  id: number;
+  title: string;
+  draw_date: string;
+  youtube_url: string | null;
+  official_number: string | null;
+};
+
+type Props = {
+  draws: Draw[];
+};
+
+
+
 export default function Footer({
-  drawStatus,
-}: {
-  drawStatus: "before" | "live" | "done";
-}) {
+  draws,
+}: Props) {
+
+ const currentDraw =
+  draws.find((draw) => draw.youtube_url && !draw.official_number);
+
+const finishedDraw =
+  draws.find((draw) => draw.official_number);
+
+const drawStatus =
+  currentDraw
+    ? "live"
+    : finishedDraw
+    ? "done"
+    : "before";
+  
   return (
     <footer
       className="
@@ -88,7 +114,7 @@ export default function Footer({
       </h3>
 
       <a
-        href="LINK_STREAM"
+        href={currentDraw?.youtube_url ?? "#"}
         target="_blank"
         className="
           inline-block
@@ -113,7 +139,7 @@ export default function Footer({
       </h3>
 
       <a
-        href="LINK_REPLAY"
+        href={currentDraw?.youtube_url ?? "#"}
         target="_blank"
         className="
           inline-block

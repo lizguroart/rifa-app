@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Gift, LogOut, } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { Session,} from "@supabase/supabase-js";
+import DrawCard from "./DrawCard";
 
 import {
   NumberStatus,
@@ -12,9 +13,27 @@ import {
 
 const whatsappNumber = "573176360046";
 
-export default function NumberGrid() {
+type Draw = {
+  id: number;
+  title: string;
+  draw_date: string;
+  youtube_url: string | null;
+  official_number: string | null;
+};
 
-  const [numbers, setNumbers] =  useState<RaffleNumber[]>([]);
+type Props = {
+  numbers: RaffleNumber[];
+  draws: Draw[];
+  refreshNumbers: () => Promise<void>;
+  refreshDraws: () => Promise<void>;
+};
+
+export default function NumberGrid({
+  numbers = [],
+  draws = [],
+  refreshNumbers,
+  refreshDraws,
+}: Props) {
 
   const [adminMode, setAdminMode] = useState(false);
   const [selectedNumber, setSelectedNumber] = useState<string | null>(null);
@@ -27,36 +46,7 @@ const [visibleOwner, setVisibleOwner] = useState<string | null>(null);
 
   // Crear números iniciales
 
-  useEffect(() => {
-
-  const fetchNumbers =
-    async () => {
-
-      const {
-        data,
-        error,
-      } = await supabase
-        .from("raffle_numbers")
-        .select("*")
-        .order("number", {
-        ascending: true,
-      });
-
-      if (error) {
-        console.error(error);
-        return;
-      }
-      
-      if (data) {
-        setNumbers(data as RaffleNumber[]);;
-      }
-
-    };
-
-  fetchNumbers();
-
-}, []);
-
+ 
  useEffect(() => {
 
   supabase.auth
@@ -85,46 +75,45 @@ const [visibleOwner, setVisibleOwner] = useState<string | null>(null);
 
   // Cambiar estado
 
-  const updateStatus = async (
+const updateStatus = async (
   number: string,
   status: NumberStatus,
   owner?: string
 ) => {
-
-  // Actualizar en Supabase
-
-  await supabase
+  const { error } = await supabase
     .from("raffle_numbers")
     .update({
       status,
-      owner:
-        status === "available"
-          ? ""
-          : owner || "",
+      owner: status === "available" ? "" : owner || "",
     })
     .eq("number", number);
-
-  // Volver a traer datos ordenados
-
-  const {
-    data,
-    error,
-  } = await supabase
-    .from("raffle_numbers")
-    .select("*")
-    .order("number", {
-      ascending: true,
-    });
 
   if (error) {
     console.error(error);
     return;
   }
 
-  if (data) {
-    setNumbers(data as RaffleNumber[]);
+  await refreshNumbers();
+};
+
+const saveDraw = async (draw: Draw) => {
+  const { error } = await supabase
+    .from("raffle_draws")
+    .update({
+      youtube_url: draw.youtube_url,
+      official_number: draw.official_number,
+    })
+    .eq("id", draw.id);
+
+  if (error) {
+    alert("Error al guardar");
+    return;
   }
 
+  await refreshDraws();
+  console.log("Draws actualizados");
+
+  alert("Sorteo actualizado");
 };
 
   // WhatsApp
@@ -210,7 +199,7 @@ const [visibleOwner, setVisibleOwner] = useState<string | null>(null);
 
   return (
     <div>
-
+      
       {/* Stats */}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -426,14 +415,16 @@ const [visibleOwner, setVisibleOwner] = useState<string | null>(null);
                 <div className="flex flex-col gap-2">
 
                 <button
-                    onClick={() =>{
-                    updateStatus(
-                        item.number,
-                        "available",
-                        ownerName
-                    );
-                    setSelectedNumber(null);
-                    setOwnerName("");
+                    onClick={async () => {
+
+                        await updateStatus(
+                            item.number,
+                            "available",
+                            ownerName
+                        );
+
+                        setSelectedNumber(null);
+                        setOwnerName("");
                     }}
 
                     className="
@@ -448,16 +439,18 @@ const [visibleOwner, setVisibleOwner] = useState<string | null>(null);
                 </button>
 
                 <button
-                    onClick={() =>{
-                    updateStatus(
-                        item.number,
-                        "reserved",
-                        ownerName
-                    );
-                    setSelectedNumber(null);
-                    setOwnerName("");
-                    }}
+                onClick={async () => {
 
+                      await updateStatus(
+                          item.number,
+                          "reserved",
+                          ownerName
+                      );
+
+                      setSelectedNumber(null);
+                      setOwnerName("");
+                  }}
+                    
                     className="
                     bg-yellow-300
                     rounded-lg
@@ -470,16 +463,18 @@ const [visibleOwner, setVisibleOwner] = useState<string | null>(null);
                 </button>
 
                 <button
-                    onClick={() =>{
-                    updateStatus(
-                        item.number,
-                        "paid",
-                        ownerName
-                    );
-                    setSelectedNumber(null);
-                    setOwnerName("");
-                    }}
+                 onClick={async () => {
 
+                      await updateStatus(
+                          item.number,
+                          "paid",
+                          ownerName
+                      );
+
+                      setSelectedNumber(null);
+                      setOwnerName("");
+                  }}
+                    
                     className="
                     bg-purple-400
                     text-white
@@ -520,6 +515,7 @@ const [visibleOwner, setVisibleOwner] = useState<string | null>(null);
 
               if (adminMode) {
                 await supabase.auth.signOut();
+  
                 setSession(null);
                 setAdminMode(false);
                 return;
@@ -711,6 +707,27 @@ const [visibleOwner, setVisibleOwner] = useState<string | null>(null);
         </div>
 
         )}
+
+        {adminMode && (
+  <div className="mt-10 space-y-6">
+
+    <h2 className="text-3xl font-bold text-pink-500">
+      Configuración de sorteos
+    </h2>
+
+    {draws.map((draw) => (
+  
+  <DrawCard
+    key={draw.id}
+    draw={draw}
+    numbers={numbers}
+    onSave={saveDraw}
+  />
+))}
+
+  </div>
+)}
+
     </div>
   );
 }
