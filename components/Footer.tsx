@@ -65,13 +65,13 @@ const drawStatus =
         </Rule>
 
         <Rule title="🥇 Primer premio">
-          Se define con las últimas 2 cifras de la{" "}
-          <strong>Lotería de Bogotá</strong>.
+          Se define con las últimas 2 cifras del Premio Mayor de la{" "}
+          <strong> Lotería de Bogotá</strong>.
         </Rule>
 
         <Rule title="🥈 Segundo premio">
-          Se define con las últimas 2 cifras de la{" "}
-          <strong>Lotería del Huila</strong>.
+          Se define con las últimas 2 cifras del Premio Mayor de la{" "}
+          <strong> Lotería del Huila</strong>.
         </Rule>
 
         <Rule title="💸 Métodos de pago">
