@@ -11,7 +11,7 @@ type Draw = {
 
 type NumberItem = {
   number: string;
-  owner: string;
+  owner?: string;
 };
 
 type Props = {
